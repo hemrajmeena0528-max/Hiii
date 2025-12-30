@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year My Love ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle, #ff7eb3, #ff758c, #c9184a);
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+
+  .box {
+    position: relative;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 30px;
+    border-radius: 25px;
+    max-width: 90%;
+    box-shadow: 0 0 30px rgba(255,255,255,0.3);
+  }
+
+  h1 {
+    font-size: 2.3em;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 1.1em;
+    line-height: 1.6;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 25px;
+    background: #ff2e63;
+    color: white;
+    font-size: 1em;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #ff1744;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="box">
+
+  <!-- START SCREEN -->
+  <div id="startScreen">
+    <h1>💖 For My Love 💖</h1>
+    <p>
+      I made this little surprise<br>
+      just for you ❤️<br><br>
+      Tap below and feel my love ✨
+    </p>
+    <button onclick="startExperience()">▶ Start with Music</button>
+  </div>
+
+  <!-- FINAL MESSAGE -->
+  <div id="after" class="hidden">
+    <h1>🎆 Happy New Year My Love 🎆</h1>
+    <p>
+      My heart,<br><br>
+      You are not just my favorite person,<br>
+      you are my safe place, my smile,<br>
+      and my forever feeling ❤️<br><br>
+      This year and every year after,<br>
+      I promise to love you deeper,<br>
+      hold you closer,<br>
+      and choose you — always 💕<br><br>
+      Happy New Year, my everything ✨
+    </p>
+  </div>
+
+</div>
+
+<!-- AUDIO -->
+<audio id="song" preload="auto">
+  <source src="song.mp3" type="audio/mpeg">
+  Your browser does not support audio.
+</audio>
+
+<script>
+/* ---------- START EXPERIENCE ---------- */
+function startExperience() {
+  const audio = document.getElementById("song");
+
+  audio.play().catch(err => {
+    alert("Tap again to allow music 🎵");
+    console.error(err);
+  });
+
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("after").classList.remove("hidden");
+}
+
+/* ---------- FIREWORKS ---------- */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let fireworks = [];
+
+class Firework {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = canvas.height;
+    this.targetY = Math.random() * canvas.height / 2;
+    this.exploded = false;
+    this.particles = [];
+  }
+
+  update() {
+    if (!this.exploded) {
+      this.y -= 5;
+      if (this.y <= this.targetY) {
+        this.exploded = true;
+        for (let i = 0; i < 40; i++) {
+          this.particles.push({
+            x: this.x,
+            y: this.y,
+            vx: (Math.random() - 0.5) * 6,
+            vy: (Math.random() - 0.5) * 6,
+            life: 60
+          });
+        }
+      }
+    }
+  }
+
+  draw() {
+    if (!this.exploded) {
+      ctx.fillStyle = "white";
+      ctx.fillRect(this.x, this.y, 2, 2);
+    } else {
+      this.particles.forEach(p => {
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.fillRect(p.x, p.y, 2, 2);
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+      });
+      this.particles = this.particles.filter(p => p.life > 0);
+    }
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (Math.random() < 0.05) fireworks.push(new Firework());
+  fireworks.forEach(f => { f.update(); f.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+window.onresize = () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+};
+</script>
+
+</body>
+</html>
